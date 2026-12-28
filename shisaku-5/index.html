@@ -44,6 +44,7 @@ main{padding:36px clamp(16px,4vw,56px) 72px;max-width:1120px}
 .intro p{margin-top:10px;max-width:36em}
 .fine{font-size:14px;color:var(--sub)}
 section.plan>header{margin-bottom:20px}
+section.plan{border-top:4px solid var(--ink);padding-top:30px;margin-top:52px}
 h2{font:800 clamp(24px,3.2vw,34px)/1.3 var(--round)}
 h2 .no{color:var(--lab);margin-right:.35em}
 .lead{margin-top:6px;max-width:34em}
@@ -57,7 +58,6 @@ h2 .no{color:var(--lab);margin-right:.35em}
 .opts button{background:var(--opt);border:0;border-radius:12px;padding:10px 15px;min-height:46px;font-size:15px;font-weight:700;line-height:1.4;text-align:left}
 .opts button[aria-pressed=true]{background:var(--pick);color:var(--pickt)}
 .want{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.want button{text-align:center;padding:10px 4px;min-height:54px}
-.nx{background:none;border:0;padding:12px 0;min-height:46px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 /* クーポンの6つの形への入口 */
 .six{display:block;background:#1E40AF;color:#fff;border-radius:20px;padding:16px 16px 18px;text-decoration:none;max-width:460px;margin-bottom:10px}
 .six img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 10px}
@@ -107,7 +107,6 @@ h2 .no{color:var(--lab);margin-right:.35em}
 .send>*{flex:1 1 220px;display:grid;place-items:center;text-align:center;border:0;border-radius:999px;min-height:56px;padding:12px 18px;font-weight:700;font-size:17px;text-decoration:none}
 .line{background:#06C755;color:#0B2A17}.copy{background:var(--ink);color:var(--y)}
 .msg{min-height:1.7em;margin-top:8px;font-weight:700}
-@media(min-width:900px){section.plan:not(.on){display:none}}
 @media(min-width:900px) and (max-width:1180px){.duo{grid-template-columns:minmax(0,372px)}}
 @media(max-width:899.98px){
  .app{display:block}
@@ -122,8 +121,8 @@ h2 .no{color:var(--lab);margin-right:.35em}
  .intro,section.plan>header{display:flow-root}.intro{margin-bottom:26px}
  .intro p,section.plan .lead{text-wrap:wrap}
  .intro .art,section.plan>header .art{float:right;width:min(150px,42%);margin:10px 0 6px 14px;border-radius:14px;padding:6px 8px}
- section.plan{border-top:4px solid var(--ink);padding-top:22px;margin-top:34px}
- .duo{grid-template-columns:minmax(0,1fr);gap:24px}.ph{margin:0 auto}.nx{display:none}
+ section.plan{padding-top:22px;margin-top:34px}
+ .duo{grid-template-columns:minmax(0,1fr);gap:24px}.ph{margin:0 auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -241,7 +240,7 @@ const Q=(id,t,o,m,c='')=>'<div class="q" role="group" aria-label="'+t+'"><h3>'+t
 /* クーポンの形は、別のページで6つから選んでもらう */
 const SIX='<div class="q"><h3>クーポンの形は、6つから選べます</h3><a class="six" id="six" href="https://yukitchy.github.io/dandori/coupon-6/"><img src="'+IMG.six+'" alt=""><span>配り方とお礼の返し方が違う6つを触って、使いやすそうなものを選んでください。</span><b>クーポンの6つの形を見る</b></a><p class="fine">クーポンの答えは、そのページの最後から送れます。前の画面に戻ると、ここの続きから答えられます。</p></div>';
 $('plans').innerHTML=P.map(p=>'<section class="plan" id="p'+p.n+'" data-n="'+p.n+'"><header><h2><span class="no">'+p.n+'</span>'+p.t+'</h2><img class="art" src="'+IMG[p.img]+'" width="460" height="306" alt=""><p class="lead">'+p.d+'</p></header><div class="duo"><div><p class="try">試作です。押して動かせます</p><div class="ph" id="m'+p.n+'" data-p="'+p.n+'"></div></div><div>'
- +Q('w'+p.n,'この機能、欲しい？',W,0,'want')+(p.six?SIX:'')+p.q.map(q=>Q(q.id,q.t,q.o,q.m)).join('')+'<button type="button" class="nx" data-next="'+p.n+'">'+(p.n<5?'次の「'+P[p.n].t+'」へ':'答えをまとめる')+'</button></div></div></section>').join('');
+ +Q('w'+p.n,'この機能、欲しい？',W,0,'want')+(p.six?SIX:'')+p.q.map(q=>Q(q.id,q.t,q.o,q.m)).join('')+'</div></div></section>').join('');
 const TOP=[...P.map(p=>p.n+' '+p.t),'この中にはない'];$('top').innerHTML=Q('top','いちばん欲しいのは？',TOP);
 
 const text=()=>['だんどりーの試作を触ってみた答えです。',''].concat(P.map(p=>{const d=p.q.filter(q=>[].concat(A.q[q.id]||[]).length).map(q=>'　'+q.t.replace(/？$/,'')+'：'+[].concat(A.q[q.id]).join('、'));return [p.n+' '+p.t+'：'+(A.q['w'+p.n]||'まだ')].concat(d).join('\n')}),['','いちばん欲しい：'+(A.q.top||'まだ')],A.note.trim()?['書き足し：'+A.note.trim()]:[]).join('\n');
@@ -252,24 +251,21 @@ const answers=()=>{document.querySelectorAll('[data-q]').forEach(x=>x.setAttribu
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const h=t.closest('[data-p]');
  if(h&&t.dataset.a){const n=+h.dataset.p;act(n,t.dataset.a,t.dataset.v);const k='[data-a="'+t.dataset.a+'"]'+(t.dataset.v!=null?'[data-v="'+t.dataset.v+'"]':'');draw(n);const f=h.querySelector(k);if(f)f.focus({preventScroll:true});return}
- if(t.dataset.q){const q=t.dataset.q,v=t.dataset.v;if(+t.dataset.m){let c=A.q[q]||[];c=c.includes(v)?c.filter(x=>x!=v):v=='特に困っていない'?[v]:c.filter(x=>x!='特に困っていない').concat(v);A.q[q]=c}else A.q[q]=A.q[q]==v?'':v;answers();return}
- if(t.dataset.next){const n=+t.dataset.next;if(n<5)go(n+1);else $('ans').scrollIntoView({behavior:calm.matches?'auto':'smooth'})}});
+ if(t.dataset.q){const q=t.dataset.q,v=t.dataset.v;if(+t.dataset.m){let c=A.q[q]||[];c=c.includes(v)?c.filter(x=>x!=v):v=='特に困っていない'?[v]:c.filter(x=>x!='特に困っていない').concat(v);A.q[q]=c}else A.q[q]=A.q[q]==v?'':v;answers();return}});
 document.addEventListener('input',e=>{if(e.target.id=='pc'){S[4].code=e.target.value;price4()}if(e.target.id=='me')S[5].x=e.target.value;if(e.target.id=='note'){A.note=e.target.value;answers()}});
 $('copy').addEventListener('click',async()=>{let ok=0;try{await navigator.clipboard.writeText(text());ok=1}catch(e){const r=document.createRange();r.selectNodeContents($('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(e2){}}
  $('msg').textContent=ok?'コピーしました。ユウキとのトークに貼って送ってください。':'コピーできませんでした。上の文を長押しして選んでください。'});
 
-/* 案の移動。スマホは縦に全部並べ、見えている番号を光らせる */
-const secs=[...document.querySelectorAll('section.plan')],wide=matchMedia('(min-width:900px)'),calm=matchMedia('(prefers-reduced-motion:reduce)');let cur=1;
+/* 案の移動。どの幅でも縦に全部並べ、見えている番号を光らせる。案は隠さない（ユウキの決まり） */
+const secs=[...document.querySelectorAll('section.plan')],calm=matchMedia('(prefers-reduced-motion:reduce)');let cur=1;
 const mark=n=>document.querySelectorAll('#nav button').forEach(x=>x.setAttribute('aria-current',x.dataset.n==n));
-const show=()=>{secs.forEach(x=>x.classList.toggle('on',+x.dataset.n==cur));mark(cur)};
-const go=n=>{cur=n;if(wide.matches){show();$('p'+n).scrollIntoView({block:'start'})}else{mark(n);$('p'+n).scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'})}};
+const go=n=>{cur=n;mark(n);$('p'+n).scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'})};
 $('nav').addEventListener('click',e=>{const x=e.target.closest('button');if(x)go(+x.dataset.n)});
-const spy=new IntersectionObserver(es=>{if(!wide.matches)es.forEach(e=>{if(e.isIntersecting){cur=+e.target.dataset.n;mark(cur)}})},{rootMargin:'-35% 0px -55% 0px'});secs.forEach(x=>spy.observe(x));
-wide.addEventListener('change',show);
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){cur=+e.target.dataset.n;mark(cur)}}),{rootMargin:'-35% 0px -55% 0px'});secs.forEach(x=>spy.observe(x));
 
 const start=d=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.q)A={...A,...o}}catch(e){}
  if(A.q.top&&!TOP.includes(A.q.top))A.q.top='';
- if(d&&d.A){A=d.A;S=d.S;cur=d.cur}$('note').value=A.note;P.forEach(p=>draw(p.n));answers();show()};
+ if(d&&d.A){A=d.A;S=d.S;cur=d.cur}$('note').value=A.note;P.forEach(p=>draw(p.n));answers();mark(cur)};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({A,S,cur}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
