@@ -136,7 +136,8 @@ section.plan .no{font-size:1.25em}
 .pre{white-space:pre-wrap;background:#fff;color:#14213D;border-radius:12px;padding:14px 16px;font-size:15px}
 .send{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}.send>*{display:grid;place-items:center;min-height:54px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;padding:8px 16px}
 .send .line{background:#067A3E;color:#fff}.send .copy{border:3px solid var(--ink);background:transparent}.send [aria-disabled=true],.send :disabled{opacity:.45;cursor:default}.msg{font-weight:700;min-height:1.7em;margin-top:8px}
-@media(min-width:900px){section.plan:not(.on){display:none}}
+/* どの幅でも6案を縦に全部並べる。案を隠さない（ユウキの決まり） */
+section.plan{border-top:4px solid var(--ink);padding-top:30px;margin-top:52px}
 @media(min-width:900px) and (max-width:1180px){.duo{grid-template-columns:minmax(0,372px)}}
 @media(max-width:899.98px){
  .app{display:block}
@@ -301,12 +302,12 @@ const C=[['言葉だけの紹介も数えられる','o','o','n','o','n','o'],['�
 $('cmp').innerHTML='<table class="cmp"><thead><tr><th><span style="position:absolute;clip-path:inset(50%)">くらべる点</span></th>'+P.map(p=>'<th scope="col">'+p.n+'</th>').join('')+'</tr></thead><tbody>'+C.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(x=>'<td>'+ic[x]+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 P.forEach(p=>phone(p.n));
 
-const wide=matchMedia('(min-width:900px)');let cur=1,lock=0;
-function mark(n){cur=n;document.querySelectorAll('#nav button').forEach(e=>e.dataset.n==n?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'));P.forEach(p=>$('p'+p.n).classList.toggle('on',p.n==n))}
+let cur=1,lock=0;
+function mark(n){cur=n;document.querySelectorAll('#nav button').forEach(e=>e.dataset.n==n?e.setAttribute('aria-current','true'):e.removeAttribute('aria-current'))}
 mark(1);
-$('nav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const n=+t.dataset.n;mark(n);const o=wide.matches?$('plans'):$('p'+n);lock=Date.now()+1500;o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+$('nav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const n=+t.dataset.n;mark(n);const o=$('p'+n);lock=Date.now()+1500;o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 addEventListener('scrollend',()=>{lock=0});
-addEventListener('scroll',()=>{if(wide.matches||Date.now()<lock)return;let n=1;for(const p of P)if($('p'+p.n).getBoundingClientRect().top<innerHeight*.45)n=p.n;if(n!=cur)mark(n)},{passive:true});
+addEventListener('scroll',()=>{if(Date.now()<lock)return;let n=1;for(const p of P)if($('p'+p.n).getBoundingClientRect().top<innerHeight*.45)n=p.n;if(n!=cur)mark(n)},{passive:true});
 const A={
  step(z,d){z.s=+d.v},next(z){z.s=Math.min(3,z.s+1);if(z.s==3&&z.n==6){z.rep=0;z.sentw=0;z.paid=0;z.off=0;z.how=0}},
  make(z){z.m=1;z.code='';z.ok=0;z.err=''},made(z){z.made=1;if(z.n==3)z.left=9},paid(z){z.paid=1},view(z){z.view=!z.view},off(z){z.off=!z.off;z.rev=0},
